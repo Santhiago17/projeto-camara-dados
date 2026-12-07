@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_partidos
+    columns:
+      - name: partido_id
+        data_tests: [unique, not_null]
+      - name: sigla
+        data_tests: [not_null]
+
+  - name: stg_deputados
+    columns:
+      - name: deputado_id
+        data_tests: [unique, not_null]
+
+  - name: stg_despesas
+    columns:
+      - name: despesa_id
+        data_tests: [unique, not_null]
+      - name: deputado_id
+        data_tests: [not_null]

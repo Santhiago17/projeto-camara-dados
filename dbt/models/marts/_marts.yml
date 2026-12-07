@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: dim_partido
+    description: Partidos políticos.
+    columns:
+      - name: partido_id
+        data_tests: [unique, not_null]
+
+  - name: dim_deputado
+    description: Deputados da legislatura carregada, com partido e UF.
+    columns:
+      - name: deputado_id
+        data_tests: [unique, not_null]
+
+  - name: dim_fornecedor
+    description: Fornecedores (CNPJ/CPF) que receberam pagamentos da cota parlamentar.
+    columns:
+      - name: fornecedor_id
+        data_tests: [unique, not_null]
+
+  - name: dim_tipo_despesa
+    columns:
+      - name: tipo_despesa_id
+        data_tests: [unique, not_null]
+
+  - name: dim_data
+    columns:
+      - name: data_id
+        data_tests: [unique, not_null]
+
+  - name: fct_despesas
+    description: "Despesas da cota parlamentar (CEAP). Grão: uma linha por documento de despesa."
+    columns:
+      - name: despesa_id
+        data_tests: [unique, not_null]
+      - name: deputado_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_deputado')
+              field: deputado_id
+              config: {severity: warn}
+      - name: tipo_despesa_id
+        data_tests:
+          - relationships:
+              to: ref('dim_tipo_despesa')
+              field: tipo_despesa_id
+      - name: data_id
+        data_tests:
+          - relationships:
+              to: ref('dim_data')
+              field: data_id
+              config: {severity: warn}
+
+  - name: mart_gasto_mensal_partido
+    description: Gasto mensal agregado por partido e UF, pronto para dashboards.
