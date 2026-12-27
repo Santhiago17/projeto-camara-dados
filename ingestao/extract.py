@@ -11,7 +11,7 @@ import argparse
 import io
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -51,14 +51,14 @@ def main() -> None:
     args = p.parse_args()
 
     api = CamaraAPI()
-    execucao = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    execucao = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
     if args.entidade == "partidos":
         registros, relativo = api.partidos(), f"partidos/{execucao}.jsonl"
     elif args.entidade == "deputados":
-        registros, relativo = api.deputados(args.legislatura), f"deputados/{execucao}.jsonl"
+        registros, relativo = api.deputados_atuais(args.legislatura), f"deputados/{execucao}.jsonl"
     else:
-        ids = [d["id"] for d in api.deputados(args.legislatura)]
+        ids = api.ids_deputados(args.legislatura)
 
         def todas():
             for i, dep_id in enumerate(ids, 1):

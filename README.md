@@ -83,6 +83,7 @@ erDiagram
 
 - **Python só faz EL.** Manter a transformação toda no dbt deixa o linhagem clara no Unity Catalog e os testes em um só lugar.
 - **`COPY INTO` é idempotente.** Arquivos já carregados são ignorados, então reexecutar não duplica dados. Se a mesma informação chegar em arquivos diferentes, o staging deduplica.
+- **Um registro por deputado.** A listagem da API repete o deputado a cada troca de partido; a extração remove as repetições e usa o partido do `ultimoStatus`.
 - **Chave sintética em `despesas`.** `codDocumento` pode vir zerado ou nulo na API, então `despesa_id` é um hash de vários campos.
 - **Staging como view, marts como tabela.** Staging não ocupa armazenamento e reflete a bronze na hora; os marts são materializados para consulta rápida. `fct_despesas` é incremental (`merge`) por `_ingested_at`.
 - **Schemas exatos.** A macro `generate_schema_name` faz o dbt usar `silver` e `gold` literalmente, sem prefixar com o schema do target.

@@ -50,7 +50,29 @@ class CamaraAPI:
         return self.paginar("/partidos")
 
     def deputados(self, legislatura: int) -> Iterator[dict]:
+        """Listagem da API: repete o deputado a cada partido/status na legislatura."""
         return self.paginar("/deputados", {"idLegislatura": legislatura})
+
+    def ids_deputados(self, legislatura: int) -> list[int]:
+        """IDs únicos dos deputados da legislatura, na ordem da listagem."""
+        return list(dict.fromkeys(d["id"] for d in self.deputados(legislatura)))
+
+    def deputados_atuais(self, legislatura: int) -> Iterator[dict]:
+        """Um registro por deputado, com nome, partido e UF do último status.
+
+        Mantém o formato da listagem e copia só os campos necessários: o detalhe
+        também traz dados pessoais (CPF, nascimento) que não devem ir para a bronze.
+        """
+        unicos = {d["id"]: d for d in self.deputados(legislatura)}
+        for dep_id, registro in unicos.items():
+            status = self._get(f"/deputados/{dep_id}", {})["dados"]["ultimoStatus"]
+            yield {
+                **registro,
+                "nome": status["nome"],
+                "siglaPartido": status["siglaPartido"],
+                "uriPartido": status["uriPartido"],
+                "siglaUf": status["siglaUf"],
+            }
 
     def despesas(self, deputado_id: int, ano: int) -> Iterator[dict]:
         for d in self.paginar(f"/deputados/{deputado_id}/despesas", {"ano": ano}):
