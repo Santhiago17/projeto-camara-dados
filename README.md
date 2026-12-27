@@ -85,6 +85,8 @@ erDiagram
 - **`COPY INTO` é idempotente.** Arquivos já carregados são ignorados, então reexecutar não duplica dados. Se a mesma informação chegar em arquivos diferentes, o staging deduplica.
 - **Um registro por deputado.** A listagem da API repete o deputado a cada troca de partido; a extração remove as repetições e usa o partido do `ultimoStatus`.
 - **Chave sintética em `despesas`.** `codDocumento` pode vir zerado ou nulo na API, então `despesa_id` é um hash de vários campos.
+- **Sinal de `valor_liquido` corrigido no staging.** A API devolve `valorLiquido` com sinal invertido em boa parte das linhas; vale o sinal de `valorDocumento` (negativo = estorno). Um teste garante a consistência.
+- **Mart pelo mês de referência.** O agregado usa `ano`/`mes` da cota, porque a data do documento pode vir nula.
 - **Staging como view, marts como tabela.** Staging não ocupa armazenamento e reflete a bronze na hora; os marts são materializados para consulta rápida. `fct_despesas` é incremental (`merge`) por `_ingested_at`.
 - **Schemas exatos.** A macro `generate_schema_name` faz o dbt usar `silver` e `gold` literalmente, sem prefixar com o schema do target.
 - **Segredos fora do código.** Credenciais ficam no `.env` (ignorado pelo git); só o `.env.example` é versionado.
@@ -153,7 +155,7 @@ projeto-camara-dados/
 - [x] Setup do Unity Catalog (catálogo, schemas, Volume)
 - [x] Ingestão de `partidos` e `deputados` na bronze
 - [x] Staging e dimensões `dim_partido` / `dim_deputado` (testes passando)
-- [ ] Ingestão das despesas e modelos `fct_despesas`, `dim_fornecedor`, `dim_tipo_despesa`, `dim_data`
+- [x] Ingestão das despesas de 2024 e modelos `fct_despesas`, `dim_fornecedor`, `dim_tipo_despesa`, `dim_data`
 - [ ] Backfill via CSV anual de despesas (mais rápido que a API)
 - [ ] SCD tipo 2 em `dim_deputado`
 - [ ] Databricks Workflow: extração → carga → `dbt build`

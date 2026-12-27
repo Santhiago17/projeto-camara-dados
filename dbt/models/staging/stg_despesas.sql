@@ -19,7 +19,12 @@ tipada as (
         regexp_replace(cnpjCpfFornecedor, '[^0-9]', '')   as cnpj_cpf_fornecedor,
         cast(valorDocumento as decimal(18, 2))            as valor_documento,
         cast(valorGlosa as decimal(18, 2))                as valor_glosa,
-        cast(valorLiquido as decimal(18, 2))              as valor_liquido,
+        -- a API inverte o sinal de valorLiquido em boa parte das linhas; o sinal
+        -- confiável é o de valorDocumento (negativo = estorno/cancelamento)
+        cast(
+            case when valorDocumento < 0 then -abs(valorLiquido) else abs(valorLiquido) end
+            as decimal(18, 2)
+        )                                                 as valor_liquido,
         cast(parcela as int)                              as parcela,
         _ingested_at
     from fonte
